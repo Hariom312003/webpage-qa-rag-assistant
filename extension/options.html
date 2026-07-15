@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="color-scheme" content="light dark" />
+<title>Webpage Q&amp;A — Settings</title>
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --ink: #171a21;
+    --ink-muted: #5b606e;
+    --border: #e2e4e0;
+    --accent: #0e7c6b;
+    --bg-elevated: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161b;
+      --ink: #edeef0;
+      --ink-muted: #9ba0ac;
+      --border: #2c303a;
+      --accent: #35c5ac;
+      --bg-elevated: #1d2027;
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  p.hint {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  button {
+    margin-top: 12px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #status {
+    margin-left: 10px;
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+  <h1>Webpage Q&amp;A — Settings</h1>
+  <p class="hint">
+    The backend URL the extension talks to. Only change this if you're running the FastAPI backend
+    somewhere other than the default (e.g. a different port, or Docker with a remapped port).
+  </p>
+  <label for="backendUrl">Backend URL</label>
+  <input type="text" id="backendUrl" placeholder="http://127.0.0.1:8000" />
+  <div>
+    <button type="button" id="saveButton">Save</button>
+    <span id="status"></span>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

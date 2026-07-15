@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="color-scheme" content="light dark" />
+<title>Webpage Q&amp;A</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&#9670;</span>
+      <span class="brand-name">Webpage Q&amp;A</span>
+    </div>
+    <div class="status-pill" id="statusPill" data-state="checking">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusLabel">Checking…</span>
+    </div>
+    <button type="button" class="icon-button" id="settingsButton" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 4a7.97 7.97 0 00-.16-1.6l2.1-1.64a.5.5 0 00.12-.64l-2-3.46a.5.5 0 00-.6-.22l-2.48 1a8 8 0 00-2.76-1.6l-.38-2.64A.5.5 0 0014.3 1h-4a.5.5 0 00-.5.44l-.38 2.64a8 8 0 00-2.76 1.6l-2.48-1a.5.5 0 00-.6.22l-2 3.46a.5.5 0 00.12.64l2.1 1.64a8.1 8.1 0 000 3.2l-2.1 1.64a.5.5 0 00-.12.64l2 3.46c.14.24.4.32.6.22l2.48-1a8 8 0 002.76 1.6l.38 2.64c.05.25.26.44.5.44h4c.24 0 .45-.19.5-.44l.38-2.64a8 8 0 002.76-1.6l2.48 1c.2.1.46.02.6-.22l2-3.46a.5.5 0 00-.12-.64l-2.1-1.64c.1-.52.16-1.05.16-1.6z"
+        />
+      </svg>
+    </button>
+  </header>
+
+  <p class="page-title" id="pageTitle"></p>
+
+  <main class="content" id="content" aria-live="polite"></main>
+
+  <footer class="composer" id="composer" hidden>
+    <div class="quick-actions">
+      <button type="button" class="chip" id="summarizeChip">Summarize</button>
+      <button type="button" class="chip chip-muted" id="clearChip">Clear page data</button>
+    </div>
+    <form id="askForm" class="ask-form" autocomplete="off">
+      <input
+        type="text"
+        id="questionInput"
+        class="ask-input"
+        placeholder="Ask about this page…"
+        autocomplete="off"
+        maxlength="2000"
+      />
+      <button type="submit" class="send-button" id="sendButton" aria-label="Ask">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M4 12L20 4L13 20L11 13L4 12Z" fill="currentColor" />
+        </svg>
+      </button>
+    </form>
+  </footer>
+
+  <script src="content_extractor.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

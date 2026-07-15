@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: .
+    # Published only to the loopback interface — see Dockerfile's note
+    # on why the in-container bind address (0.0.0.0) does not by itself
+    # expose this to the network.
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment / secrets
+.env
+backend/.env
+
+# Vector store data (persisted at runtime, not source)
+backend/data/*
+!backend/data/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Chrome extension packaging artifacts
+*.crx
+*.pem
+
+# Packaged deliverable archives
+*.zip

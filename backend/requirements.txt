@@ -1,0 +1,15 @@
+# Versions below were verified together: installed cleanly and the full
+# test suite (backend/tests/) passed against this exact combination.
+# sentence-transformers is intentionally not exercised by the automated
+# test suite (see EmbeddingService's lazy import) since it pulls in a
+# multi-hundred-MB torch dependency; the floor version below is current
+# as of this writing and known to support the encode_query/encode_document
+# API used in app/services/embeddings.py.
+
+fastapi>=0.139.0
+uvicorn[standard]>=0.51.0
+pydantic>=2.13.4
+pydantic-settings>=2.14.2
+chromadb>=1.5.9
+google-genai>=2.11.0
+sentence-transformers>=4.0.0

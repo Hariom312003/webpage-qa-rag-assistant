@@ -13,29 +13,42 @@
  * which is the least amount of access this feature needs.
  */
 function extractPageContent() {
-  function pickRoot() {
-    return document.querySelector("article") || document.querySelector("main") || document.body;
+  const SKIP = [
+    "script", "style", "noscript", "template", "nav", "aside", "iframe", "svg",
+    "button", "input", "textarea", "select",
+    "[role='navigation']", "[role='banner']", "[role='contentinfo']", "[aria-hidden='true']",
+  ].join(", ");
+
+  // The text a reader sees, one line per block. Reading the live page matters:
+  // innerText on a detached copy runs neighbouring blocks together.
+  function readText(root) {
+    const parts = [];
+    (function walk(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        parts.push(node.nodeValue);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE || node.matches(SKIP)) return;
+      // A page's own header and footer are noise; an article's are content.
+      if (node.matches("header, footer") && !node.closest("article, main")) return;
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") return;
+      const block = !style.display.startsWith("inline") && style.display !== "contents";
+      if (block || node.tagName === "BR") parts.push("\n");
+      node.childNodes.forEach(walk);
+      if (block) parts.push("\n");
+    })(root);
+    return parts.join("").replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  function stripNoise(root) {
-    const clone = root.cloneNode(true);
-    const selector = [
-      "script", "style", "noscript", "nav", "header", "footer", "aside",
-      "iframe", "svg", "form", "button", "input", "textarea",
-      "[role='navigation']", "[role='banner']", "[role='contentinfo']",
-      "[aria-hidden='true']",
-    ].join(", ");
-    clone.querySelectorAll(selector).forEach((el) => el.remove());
-    return clone;
-  }
-
-  function collapseWhitespace(text) {
-    return text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  }
-
-  const root = pickRoot();
-  const cleaned = stripNoise(root);
-  const content = collapseWhitespace(cleaned.innerText || "");
+  // Prefer the article or main area, but only when it holds most of the page:
+  // the first <article> is often a small "related" card. Forms are kept, since
+  // some sites wrap the whole page in one.
+  const whole = readText(document.body);
+  const main = [...document.querySelectorAll("article, main, [role='main']")]
+    .map(readText)
+    .sort((a, b) => b.length - a.length)[0];
+  const content = main && main.length > whole.length / 2 ? main : whole;
 
   return {
     url: window.location.href,

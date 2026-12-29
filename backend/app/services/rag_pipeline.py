@@ -250,6 +250,11 @@ class RAGService:
 
         prompt = build_qa_prompt(question, final_results)
         answer_text = self._gemini.generate_answer(prompt, QA_SYSTEM_INSTRUCTION)
+        if answer_text.strip().rstrip(".").lower() == FALLBACK_ANSWER.rstrip(".").lower():
+            # The model found nothing, so there are no sources to show for it.
+            return AskResponse(
+                answer=FALLBACK_ANSWER, grounded=False, sources=[], mode="answer"
+            )
         
         sources = [
             SourceChunk(

@@ -14,6 +14,7 @@ backend/.env
 # Vector store data (persisted at runtime, not source)
 backend/data/*
 !backend/data/.gitkeep
+**/data/chroma/
 
 # OS
 .DS_Store

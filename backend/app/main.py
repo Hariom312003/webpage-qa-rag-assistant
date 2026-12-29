@@ -61,7 +61,7 @@ async def lifespan(app: FastAPI):
     )
     vector_store = VectorStoreService(
         db_path=settings.chroma_db_path,
-        collection_name=settings.chroma_collection_name,
+        collection_name=settings.collection_name_for(embedding_service.active_model_name),
     )
     gemini_client = GeminiClient(
         api_key=settings.gemini_api_key,
@@ -76,7 +76,9 @@ async def lifespan(app: FastAPI):
         chunk_size=settings.chunk_size_chars,
         chunk_overlap=settings.chunk_overlap_chars,
         top_k=settings.top_k,
-        similarity_distance_threshold=settings.similarity_distance_threshold,
+        similarity_distance_threshold=settings.distance_threshold_for(
+            embedding_service.active_model_name
+        ),
         min_content_chars=settings.min_content_chars,
         max_page_chars=settings.max_page_chars,
         summary_context_char_budget=settings.summary_context_char_budget,

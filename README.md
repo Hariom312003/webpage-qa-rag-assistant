@@ -34,6 +34,8 @@ flowchart TD
 
 Vector search catches meaning, BM25 catches exact strings such as part numbers and function names, and Reciprocal Rank Fusion (k = 60) combines the two rankings.
 
+The relevance check applies to the primary model (EmbeddingGemma). With the MiniLM fallback every question goes to Gemini, because MiniLM distances do not tell answerable questions from unrelated ones.
+
 ## Key decisions
 
 - **On-demand extraction.** The extension uses `activeTab` and `chrome.scripting`, so it reads a page only when you ask it to.
@@ -87,6 +89,7 @@ Set these in `backend/.env` (see [`.env.example`](backend/.env.example) for all 
 | `HF_TOKEN` | none | Access to the gated embedding model |
 | `TOP_K` | `5` | Passages sent to the model |
 | `SIMILARITY_DISTANCE_THRESHOLD` | `0.65` | Cosine distance limit for the relevance check |
+| `SIMILARITY_DISTANCE_THRESHOLD_FALLBACK` | `2.0` | The same limit for the MiniLM fallback model; 2.0 skips nothing |
 
 ## API
 

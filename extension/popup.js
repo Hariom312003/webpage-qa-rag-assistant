@@ -266,6 +266,16 @@ function setComposerBusy(busy) {
   el.summarizeChip.disabled = busy;
 }
 
+// The backend no longer has this page (new database or embedding model), so
+// bring back the Scan button.
+async function showRequestError(err) {
+  if (err.code === "page_not_scanned") {
+    await clearPageState(activeTab.url);
+    renderEmptyState();
+  }
+  renderError(err.message);
+}
+
 // --------------------------------------------------------------------- //
 // Actions
 // --------------------------------------------------------------------- //
@@ -328,7 +338,7 @@ async function handleAsk(event) {
     });
   } catch (err) {
     turn.remove();
-    renderError(err.message);
+    await showRequestError(err);
   } finally {
     isBusy = false;
     setComposerBusy(false);
@@ -348,7 +358,7 @@ async function handleSummarize() {
     await appendHistory(activeTab.url, { question: "Summarize this page", ...filled });
   } catch (err) {
     turn.remove();
-    renderError(err.message);
+    await showRequestError(err);
   } finally {
     isBusy = false;
     setComposerBusy(false);

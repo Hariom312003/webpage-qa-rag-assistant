@@ -23,9 +23,10 @@ function extractPageContent() {
   // innerText on a detached copy runs neighbouring blocks together.
   function readText(root) {
     const parts = [];
-    (function walk(node) {
+    (function walk(node, preformatted) {
       if (node.nodeType === Node.TEXT_NODE) {
-        parts.push(node.nodeValue);
+        // Line breaks in the HTML source are not line breaks on screen.
+        parts.push(preformatted ? node.nodeValue : node.nodeValue.replace(/\s+/g, " "));
         return;
       }
       if (node.nodeType !== Node.ELEMENT_NODE || node.matches(SKIP)) return;
@@ -35,9 +36,10 @@ function extractPageContent() {
       if (style.display === "none" || style.visibility === "hidden") return;
       const block = !style.display.startsWith("inline") && style.display !== "contents";
       if (block || node.tagName === "BR") parts.push("\n");
-      node.childNodes.forEach(walk);
+      const keepBreaks = /^(pre|break-spaces)/.test(style.whiteSpace);
+      node.childNodes.forEach((child) => walk(child, keepBreaks));
       if (block) parts.push("\n");
-    })(root);
+    })(root, false);
     return parts.join("").replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 

@@ -1,6 +1,15 @@
 import math
 import re
 
+# Words that appear on almost any page. Matching one says nothing about whether
+# the page covers the question, so they are left out of the query.
+_STOPWORDS = frozenset(
+    "a about an and are as at be been but by can could did do does for from had has have how i if in "
+    "into is it its me my of on or our s should so than that the their them then there these they this "
+    "to was we were what when where which who whom why will with would you your".split()
+)
+
+
 class SimpleBM25:
     """
     A lightweight, pure-Python implementation of BM25 (Best Matching 25)
@@ -36,7 +45,7 @@ class SimpleBM25:
         return re.findall(r'\b\w+\b', text.lower())
 
     def get_scores(self, query: str) -> list[float]:
-        query_tokens = self._tokenize(query)
+        query_tokens = [t for t in self._tokenize(query) if t not in _STOPWORDS]
         scores = []
         for i in range(self.corpus_size):
             score = 0.0

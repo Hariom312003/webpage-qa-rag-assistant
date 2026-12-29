@@ -14,6 +14,7 @@ Settings are loaded via pydantic-settings, which:
      malformed, instead of failing confusingly deep inside a request.
 """
 
+import re
 from functools import lru_cache
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -95,6 +96,12 @@ class Settings(BaseSettings):
     # API call. This is a heuristic, not a guarantee — the prompt's
     # grounding instruction is the primary anti-hallucination defense.
     similarity_distance_threshold: float = Field(default=0.65, ge=0.0, le=2.0)
+    # Distances from different embedding models are not comparable. With the
+    # MiniLM fallback, answerable questions were measured up to 1.06 and
+    # unrelated ones from 0.89, so no cut-off separates them: the default of
+    # 2.0 (the maximum) sends every question to the model, which replies
+    # "Not mentioned in the page." when the page does not cover it.
+    similarity_distance_threshold_fallback: float = Field(default=2.0, ge=0.0, le=2.0)
 
     # ---------------------------------------------------------------- #
     # Page content limits
@@ -116,6 +123,18 @@ class Settings(BaseSettings):
     # while not requiring us to hardcode one specific extension ID.
     cors_origin_regex: str = Field(default=r"chrome-extension://.*")
     log_level: str = Field(default="INFO")
+
+    def distance_threshold_for(self, model_name: str) -> float:
+        if model_name == self.embedding_fallback_model:
+            return self.similarity_distance_threshold_fallback
+        return self.similarity_distance_threshold
+
+    def collection_name_for(self, model_name: str) -> str:
+        """One collection per embedding model: vector sizes differ, so
+        switching models (for example after adding HF_TOKEN) must not reuse
+        an index built by another one."""
+        slug = re.sub(r"[^a-zA-Z0-9]+", "-", model_name.split("/")[-1]).strip("-")
+        return f"{self.chroma_collection_name}-{slug}"
 
     @field_validator("log_level")
     @classmethod

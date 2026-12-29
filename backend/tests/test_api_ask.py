@@ -118,3 +118,18 @@ def test_hybrid_search_exact_match_low_similarity(client, fake_gemini):
     assert len(body["sources"]) > 0
     assert "AX-9081" in body["sources"][0]["text_snippet"]
     assert len(fake_gemini.calls) == 1
+
+
+def test_a_not_found_reply_shows_no_sources(client, fake_gemini):
+    _scan(client)
+    fake_gemini.next_answer = "Not mentioned in the page"
+
+    body = client.post(
+        "/api/v1/ask",
+        json={"url": PAGE_URL, "question": "What colour is the chloroplast?"},
+    ).json()
+
+    assert len(fake_gemini.calls) == 1
+    assert body["answer"] == "Not mentioned in the page."
+    assert body["grounded"] is False
+    assert body["sources"] == []

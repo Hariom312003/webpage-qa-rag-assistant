@@ -33,3 +33,9 @@ def test_simple_bm25_empty_corpus():
     bm25 = SimpleBM25([])
     scores = bm25.get_scores("test")
     assert len(scores) == 0
+
+
+def test_common_words_alone_do_not_count_as_a_match():
+    bm25 = SimpleBM25(["The hooks in React are what you should learn about."])
+    assert bm25.get_scores("What is the capital of France?") == [0.0]
+    assert bm25.get_scores("What should I learn?")[0] > 0
